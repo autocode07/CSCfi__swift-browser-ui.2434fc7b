@@ -1,0 +1,38 @@
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "pip dependencies"
+    target-branch: "devel"
+    open-pull-requests-limit: 10
+  - package-ecosystem: "npm"
+    directory: "/swift_browser_ui_frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "npm dependencies"
+    target-branch: "devel"
+    open-pull-requests-limit: 10
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "github actions"
+    target-branch: "devel"
+    open-pull-requests-limit: 10
+  - package-ecosystem: docker
+    directory: "/dockerfiles"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    labels:
+      - "docker dependencies"
+    target-branch: "devel"
+    open-pull-requests-limit: 10
