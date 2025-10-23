@@ -112,26 +112,25 @@ def clear_session_info(session: typing.Dict[str, typing.Any]):
         session["active_project"] = None
 
 
-def decrypt_cookie(request: aiohttp.web.Request) -> dict:
+def decrypt_cookie(request: aiohttp.web.Request) ->dict:
     """Decrypt a cookie using the server instance specific fernet key."""
-    if "S3BROW_SESSION" not in request.cookies:
-        raise aiohttp.web.HTTPUnauthorized(
-            headers={"WWW-Authenticate": 'Bearer realm="/", charset="UTF-8"'}
-        )
     try:
-        cookie_json = (
-            request.app["Crypt"]
-            .decrypt(request.cookies["S3BROW_SESSION"].encode("utf-8"))
-            .decode("utf-8")
-        )
-        cookie = json.loads(cookie_json)
-        request.app["Log"].debug(f"Decrypted cookie: {cookie}")
-        return cookie
-    except InvalidToken:
-        request.app["Log"].info("Throw due to invalid token.")
-        raise aiohttp.web.HTTPUnauthorized(
-            headers={"WWW-Authenticate": 'Bearer realm="/", charset="UTF-8"'}
-        )
+        # Get the encrypted cookie from the request
+        encrypted_cookie = request.cookies.get("session")
+        if not encrypted_cookie:
+            raise KeyError("No session cookie found")
+        
+        # Decrypt the cookie using the Fernet key stored in the app
+        decrypted_data = request.app["Crypt"].decrypt(encrypted_cookie.encode("utf-8"))
+        
+        # Parse the decrypted JSON string back to a dictionary
+        cookie_dict = json.loads(decrypted_data.decode("utf-8"))
+        
+        return cookie_dict
+    
+    except (KeyError, InvalidToken, json.JSONDecodeError):
+        # Re-raise as KeyError to match the error handling pattern in other functions
+        raise KeyError("Invalid or missing session cookie")
 
 
 def check_csrf(request: aiohttp.web.Request) -> bool:
