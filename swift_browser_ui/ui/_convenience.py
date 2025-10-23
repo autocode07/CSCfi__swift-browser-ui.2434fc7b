@@ -140,6 +140,10 @@ def check_csrf(request: aiohttp.web.Request) -> bool:
     # Throw if the cookie originates from incorrect referer (meaning the
     # site's wrong)
     if "Referer" in request.headers.keys():
+        request.app["Log"].debug(
+            "Skipping referral validation due to missing Referer-header."
+        )
+    else:
         # Pass referer check if we're returning from the login.
         if request.headers["Referer"] in str(setd["auth_endpoint_url"]):
             request.app["Log"].info(
@@ -151,10 +155,6 @@ def check_csrf(request: aiohttp.web.Request) -> bool:
                 f"Throw due to invalid referer: {request.headers['Referer']}"
             )
             raise aiohttp.web.HTTPForbidden()
-    else:
-        request.app["Log"].debug(
-            "Skipping referral validation due to missing Referer-header."
-        )
     # Throw if the cookie signature doesn't match (meaning the referer might
     # have been changed without setting the signature)
     if not secrets.compare_digest(
