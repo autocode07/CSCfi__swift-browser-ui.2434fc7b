@@ -136,7 +136,6 @@ def decrypt_cookie(request: aiohttp.web.Request) -> dict:
 
 def check_csrf(request: aiohttp.web.Request) -> bool:
     """Check that the signature matches and referrer is correct."""
-    cookie = decrypt_cookie(request)
     # Throw if the cookie originates from incorrect referer (meaning the
     # site's wrong)
     if "Referer" in request.headers.keys():
